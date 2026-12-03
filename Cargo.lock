@@ -1903,7 +1903,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-vim-x"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "gpui-x",
  "unicode-width",
@@ -5692,9 +5692,9 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vimcore"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c860a9aaed07d81948b6f062518c24bc7c98d757a88f460f837a957f07ac3d28"
+checksum = "063f17f37512ff3ca7d656f600891a480db4e41d0771e1f3e9f1c57df2654581"
 dependencies = [
  "regex",
  "unicode-width",
