@@ -495,6 +495,26 @@ impl Pager {
         r
     }
 
+    /// The `'timeoutlen'` settle for a held mapping prefix (`<Leader>` waiting
+    /// for its next key), on the read-only pipeline. `feed` drives the engine
+    /// through `handle_key_ro`, so a viewing host that only calls
+    /// `drop_pending_prefix` loses the key vim executes when the timer
+    /// expires; this runs the held keys AS TYPED instead (vimcore
+    /// `pending_timeout_ro`). The engine never measures time itself — the
+    /// host owns the timer.
+    pub fn pending_timeout(&mut self) -> KeyResult {
+        let mut ctx = CtxRo {
+            buf: &self.buf,
+            host: &mut self.host,
+        };
+        self.vim.pending_timeout_ro(&mut ctx)
+    }
+
+    /// Whether a mapping prefix is being held (the host's timer-arming probe).
+    pub fn has_pending_prefix(&self) -> bool {
+        self.vim.has_pending_prefix()
+    }
+
     /// Yanked text: the host clipboard sink first (the `"+` path), then the
     /// engine's unnamed register (plain `y` after visual mode exits).
     /// Read-only fallback — repeated calls keep returning the register
@@ -783,6 +803,43 @@ mod tests {
         assert_eq!(pager.take_clip().as_deref(), Some("ab cd"));
         assert!(!pager.active, "y exits visual mode");
         assert_eq!(pager.mode_label(), None);
+    }
+
+    /// A held mapping prefix settles AS TYPED through the read-only pipeline:
+    /// `feed` holds the leader, `pending_timeout` runs it (space moves right),
+    /// and the mapping never fires. This is the pager half of vimcore 0.6's
+    /// `pending_timeout_ro` — without it the only way out was
+    /// `drop_pending_prefix`, losing the key vim executes on the timeout.
+    #[test]
+    fn pending_timeout_settles_held_prefix_as_typed() {
+        let mut pager = Pager::new("one\ntwo\nthree\n".into());
+        pager.vim.apply_config(&vimcore::config::parse(
+            "let mapleader = \" \"\nmap <Leader>x :action Nope<CR>",
+        ));
+        let before = pager.cursor_offset();
+
+        // Space is the leader: as a plain key it is vim's move-right, which
+        // gives the settle an observable effect (a default `\` leader would
+        // execute a no-op).
+        pager.feed(Key::char(' '));
+        assert!(
+            pager.has_pending_prefix(),
+            "the leader is held by the engine"
+        );
+        assert_eq!(pager.cursor_offset(), before, "a held prefix moves nothing");
+
+        pager.pending_timeout();
+        assert!(!pager.has_pending_prefix(), "the settle drained the hold");
+        assert_ne!(
+            pager.cursor_offset(),
+            before,
+            "the settled leader runs its own move-right"
+        );
+        assert_eq!(
+            pager.buf.text(),
+            "one\ntwo\nthree\n",
+            "the RO settle must not edit the buffer"
+        );
     }
 
     #[test]
