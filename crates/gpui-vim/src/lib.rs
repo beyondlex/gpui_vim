@@ -24,7 +24,9 @@
 //!    there — it feeds the characters through the same engine pipeline and
 //!    places the leftovers into the buffer in insert mode.
 
-use gpui::{App, Context, Entity, KeyContext, Keystroke, Subscription, WeakEntity, Window};
+use gpui::{
+    App, Context, Entity, KeyContext, Keystroke, OperatingSystem, Subscription, WeakEntity, Window,
+};
 
 pub mod cmdline;
 pub mod config;
@@ -201,10 +203,30 @@ pub fn to_core_key(keystroke: &Keystroke) -> Key {
     Key { modifiers, kind }
 }
 
+/// The operating system this build runs on, which gpui keys its default key
+/// contexts on. gpui-x decided this at compile time inside
+/// `KeyContext::new_with_defaults`; gpui takes it as an argument, so the
+/// caller supplies it.
+fn host_os() -> OperatingSystem {
+    if cfg!(target_os = "macos") {
+        OperatingSystem::Mac
+    } else if cfg!(target_os = "windows") {
+        OperatingSystem::Windows
+    } else if cfg!(target_os = "ios") {
+        OperatingSystem::Ios
+    } else if cfg!(target_os = "android") {
+        OperatingSystem::Android
+    } else if cfg!(target_os = "freebsd") {
+        OperatingSystem::FreeBsd
+    } else {
+        OperatingSystem::Linux
+    }
+}
+
 /// A key context exposing the current mode to gpui keymap predicates, so
 /// hosts can bind extra keys per mode (`"mode == insert"` etc.).
 pub fn key_context(mode: Mode) -> KeyContext {
-    let mut ctx = KeyContext::new_with_defaults();
+    let mut ctx = KeyContext::new_with_defaults(host_os());
     ctx.add("Vim");
     ctx.set("mode", mode.context_name());
     ctx

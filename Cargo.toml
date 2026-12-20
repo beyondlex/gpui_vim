@@ -22,6 +22,6 @@ vimcore = "0.6"
 [profile.dev]
 opt-level = 1
 
-# Single source for the gpui line: the gpui-x releases on the registry (the
-# former fork-gpui-x branch line is now published as the gpui-vim-x + gpui-x
-# family; all git/patch dependencies are retired).
+# Single source for the gpui line: on `fork-gpui-fast` it is one git revision
+# of gpui-fast (beyondlex/gpui-fast, `alacer-port`), pinned the same way in
+# alacer. `main` keeps the gpui-x releases on the registry.

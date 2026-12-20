@@ -68,7 +68,7 @@ fn main() {
             },
             |_window, cx| cx.new(|_| Probe),
         )
-        .unwrap();
+        .detach_and_log_err(cx);
 
         cx.spawn(async move |cx| {
             cx.background_executor()
