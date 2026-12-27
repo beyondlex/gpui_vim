@@ -9,5 +9,5 @@ repository.workspace = true
 
 [dependencies]
 vimcore = { workspace = true }
-gpui = { git = "https://github.com/beyondlex/gpui-fast", rev = "102a2a7c8691fbd0b10042fd3f5e70d9cb39343a" }
+gpui = { git = "https://github.com/longbridge/gpui-fast", rev = "82cd0349e5e845963db65f1956cfc9b78f1ab27c" }
 unicode-width = { workspace = true }
