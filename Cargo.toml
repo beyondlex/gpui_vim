@@ -22,6 +22,6 @@ vimcore = "0.6"
 [profile.dev]
 opt-level = 1
 
-# Single source for the gpui line: on `fork-gpui-fast` it is one git revision
-# of upstream gpui-fast (longbridge/gpui-fast), pinned the same way in
-# alacer. `main` keeps the gpui-x releases on the registry.
+# Single source for the gpui line: `fork-gpui-fast-no-pa` uses the crates.io
+# gpui-fast 0.1.25 release (byte-identical to longbridge/gpui-fast 82cd034),
+# pinned the same way in alacer. `main` keeps the gpui-x releases on the registry.

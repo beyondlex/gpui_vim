@@ -15,11 +15,11 @@ path = "src/main.rs"
 [dependencies]
 vimcore = { workspace = true }
 gpui-vim = { path = "../gpui-vim", package = "gpui-vim-x" }
-gpui = { git = "https://github.com/longbridge/gpui-fast", rev = "82cd0349e5e845963db65f1956cfc9b78f1ab27c" }
+gpui = { version = "0.1.25", package = "gpui-fast" }
 # App launch-entry helper, from the same gpui source as `gpui`.
 # font-kit must be enabled explicitly, otherwise gpui_macos falls back to
 # NoopTextSystem (no text renders)
-gpui_platform = { git = "https://github.com/longbridge/gpui-fast", rev = "82cd0349e5e845963db65f1956cfc9b78f1ab27c", features = [
+gpui_platform = { version = "0.1.25", package = "gpui-fast-platform", features = [
     "font-kit",
 ] }
 ropey = { workspace = true }
